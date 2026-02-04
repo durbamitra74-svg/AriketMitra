@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ExamGuard AI - Adaptive Exam Environment</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="hero">
+      <div>
+        <p class="eyebrow">ExamGuard AI</p>
+        <h1>Secure, adaptive exam environment for modern boards.</h1>
+        <p class="subhead">
+          Create student-specific question sets, allocate smart time limits, and monitor exam integrity with
+          human-friendly anti-cheat guidance.
+        </p>
+      </div>
+      <div class="hero-card">
+        <h2>Exam readiness checklist</h2>
+        <ul>
+          <li>Verify student identity and board pattern.</li>
+          <li>Approve surroundings check &amp; camera permission.</li>
+          <li>Confirm difficulty-based time allocation.</li>
+          <li>Enable AI invigilation (2 gentle warnings before termination).</li>
+        </ul>
+        <button class="primary" id="startJourney">Start exam setup</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="panel" id="studentPanel">
+        <div class="panel-header">
+          <h2>1) Student &amp; Board Intake</h2>
+          <p>Identify the learner and select the education board to tune question patterns.</p>
+        </div>
+        <form class="grid" id="studentForm">
+          <label>
+            Student full name
+            <input type="text" name="studentName" placeholder="e.g., Anika Sharma" required />
+          </label>
+          <label>
+            Student ID / Roll no.
+            <input type="text" name="studentId" placeholder="e.g., CBSE-2025-019" required />
+          </label>
+          <label>
+            Education board
+            <select name="board" required>
+              <option value="">Select board</option>
+              <option value="CBSE">CBSE</option>
+              <option value="ICSE">ICSE</option>
+              <option value="State">State Board</option>
+              <option value="IB">IB</option>
+              <option value="IGCSE">IGCSE</option>
+            </select>
+          </label>
+          <label>
+            Subject focus
+            <input type="text" name="subject" placeholder="e.g., Physics" required />
+          </label>
+          <div class="form-actions">
+            <button type="submit" class="primary">Save student profile</button>
+            <button type="button" class="ghost" id="resetStudent">Reset</button>
+          </div>
+        </form>
+        <div class="summary" id="studentSummary">
+          <h3>Current student profile</h3>
+          <p>Complete the form to lock in board-specific patterns.</p>
+        </div>
+      </section>
+
+      <section class="panel" id="questionPanel">
+        <div class="panel-header">
+          <h2>2) AI Question Maker</h2>
+          <p>
+            The question engine mirrors board patterns, difficulty, and student needs. It outlines how it searches
+            for board format references before generating the paper.
+          </p>
+        </div>
+        <div class="grid two">
+          <div>
+            <label class="block">Exam difficulty</label>
+            <div class="difficulty-grid" id="difficultyGrid">
+              <button type="button" data-level="super easy">Super Easy</button>
+              <button type="button" data-level="easy">Easy</button>
+              <button type="button" data-level="normal" class="active">Normal</button>
+              <button type="button" data-level="hard">Hard</button>
+              <button type="button" data-level="extreme">Extreme</button>
+              <button type="button" data-level="super extreme">Super Extreme</button>
+            </div>
+            <p class="muted" id="timeHint">Estimated time allocation: 60 minutes.</p>
+          </div>
+          <div class="ai-card">
+            <h3>Pattern awareness</h3>
+            <ol>
+              <li>Scan board guidelines &amp; recent papers.</li>
+              <li>Track preferred question types (MCQ, short answer, long answer).</li>
+              <li>Balance difficulty to support student confidence.</li>
+              <li>Generate fresh questions aligned with the pattern.</li>
+            </ol>
+            <button class="primary" id="generateQuestions">Generate questions</button>
+          </div>
+        </div>
+        <div class="questions" id="questionOutput">
+          <p class="muted">Generated questions will appear here.</p>
+        </div>
+      </section>
+
+      <section class="panel" id="integrityPanel">
+        <div class="panel-header">
+          <h2>3) AI Invigilation &amp; Integrity</h2>
+          <p>
+            The system requests camera access, monitors attention, and only flags repeated risky behavior to avoid
+            false accusations.
+          </p>
+        </div>
+        <div class="grid two">
+          <div class="ai-card">
+            <h3>Surroundings check</h3>
+            <p>
+              Ask the student to slowly show their desk and surroundings before the test begins. This improves fairness
+              while preventing false alarms.
+            </p>
+            <button class="ghost" id="surroundingsCheck">Start surroundings check</button>
+            <p class="status" id="surroundingsStatus">Not started</p>
+          </div>
+          <div class="ai-card">
+            <h3>Camera permission</h3>
+            <p>
+              Camera access is used for eye movement, face presence, and scene consistency checks. Data is processed
+              securely and only for exam integrity.
+            </p>
+            <button class="primary" id="requestCamera">Request camera access</button>
+            <p class="status" id="cameraStatus">Camera not active</p>
+            <p class="muted">Note: Camera permissions require HTTPS or localhost.</p>
+            <div class="camera-shell">
+              <video id="cameraPreview" autoplay muted playsinline></video>
+              <div class="camera-placeholder" id="cameraPlaceholder">
+                Camera preview will appear here.
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="anti-cheat">
+          <h3>Anti-cheat status</h3>
+          <p>
+            We provide <strong>two gentle warnings</strong> before terminating a test. Warnings trigger only on repeated
+            focus loss or multiple-screen behavior to reduce false positives.
+          </p>
+          <div class="cheat-controls">
+            <button class="ghost" id="simulateCheat">Simulate suspicious behavior</button>
+            <button class="ghost" id="resetCheat">Reset warnings</button>
+          </div>
+          <div class="cheat-summary" id="cheatSummary">Warnings: 0 / 2</div>
+        </div>
+      </section>
+
+      <section class="panel" id="assessmentPanel">
+        <div class="panel-header">
+          <h2>4) AI Answer Evaluation (OCR + Rubrics)</h2>
+          <p>
+            Students can submit answers in any format. The OCR pipeline extracts text, aligns with marking rubrics,
+            and suggests scores for human review.
+          </p>
+        </div>
+        <div class="grid two">
+          <div>
+            <label class="block">Upload answer sheet (any format)</label>
+            <input type="file" id="answerUpload" />
+            <p class="muted">PDF, images, or typed responses are all accepted.</p>
+          </div>
+          <div class="ai-card">
+            <h3>Evaluation workflow</h3>
+            <ul>
+              <li>OCR &amp; handwriting recognition.</li>
+              <li>Key-point matching with board rubric.</li>
+              <li>Partial credit and reasoning detection.</li>
+              <li>Confidence score + manual review option.</li>
+            </ul>
+            <button class="primary" id="runEvaluation">Run evaluation</button>
+          </div>
+        </div>
+        <div class="summary" id="evaluationSummary">Awaiting submission.</div>
+      </section>
+
+      <section class="panel" id="examPanel">
+        <div class="panel-header">
+          <h2>5) Launch Exam Session</h2>
+          <p>
+            Start the exam in secure mode with fullscreen focus. The AI timer adapts to the selected difficulty.
+          </p>
+        </div>
+        <div class="grid two">
+          <div class="ai-card">
+            <h3>Secure mode</h3>
+            <p>
+              ExamGuard locks the exam window in fullscreen and tracks focus changes. It never terminates the test on
+              the first distraction—only after two warnings.
+            </p>
+            <button class="primary" id="enterExam">Enter exam mode</button>
+            <p class="status" id="examStatus">Exam not started</p>
+          </div>
+          <div class="timer">
+            <h3>Allocated time</h3>
+            <p class="time" id="examTimer">60:00</p>
+            <p class="muted">Timer adjusts with difficulty selection.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p>ExamGuard AI • Built for fair, adaptive assessments</p>
+    </footer>
+
+    <script src="app.js"></script>
+  </body>
+</html>
