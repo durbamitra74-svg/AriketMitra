@@ -1,0 +1,9 @@
+{
+  "name": "examguard-ai-demo",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Static demo for an adaptive exam environment",
+  "scripts": {
+    "start": "python -m http.server 8000"
+  }
+}
